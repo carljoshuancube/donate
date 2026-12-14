@@ -1,10 +1,10 @@
 ---
 # Namecheap cPanel > Git Version Control > "Deploy HEAD Commit" copies the site to /donate.
-# It never touches config.php (your password) or data/donors.json (your live donor list).
+# It never touches data/donors.json (your live donor list) or data/backups/.
 deployment:
   tasks:
     - export DEPLOYPATH=$HOME/public_html/donate/
     - /bin/mkdir -p $DEPLOYPATH/data $DEPLOYPATH/images
-    - /bin/cp index.html api.php config.sample.php $DEPLOYPATH
+    - /bin/cp index.html api.php $DEPLOYPATH
     - /bin/cp images/* $DEPLOYPATH/images/
     - /bin/cp data/.htaccess data/donors.sample.json $DEPLOYPATH/data/

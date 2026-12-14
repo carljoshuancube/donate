@@ -1,4 +1,5 @@
 # Live data and passwords stay on the server, never in this public repo
 config.php
+data/backups/
 data/donors.json
 .DS_Store

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1f2740">
 <title>Yumi Meal Packs this Christmas | Chef Carl Joshua Ncube</title>
-<meta name="claude:search" content="A mobile donation page for a Christmas Day meal-pack drive in Victoria Falls. It opens on a looping intro video, then a full-screen food photo with icons that pop up the what, when, where, why and how, a slide-up donation drawer that sends a pledge by WhatsApp, a donor wall, and a team login to update donors. Navy, white and mint colours with rounded sans-serif headings, like a charity appeal landing page.">
+<meta name="claude:search" content="A mobile donation page for a Christmas Day meal-pack drive in Victoria Falls. It opens on a looping intro video, then a full-screen food photo with icons that pop up the what, when, where, why and how, a slide-up donation drawer that sends a pledge by WhatsApp, a donor wall, and a donor editor. Navy, white and mint colours with rounded sans-serif headings, like a charity appeal landing page.">
 
 <meta name="description" content="Help Chef Carl Joshua Ncube bring Yumi meal packs to disadvantaged communities in Victoria Falls on Christmas Day.">
 <meta property="og:title" content="Yumi Meal Packs this Christmas | Chef Carl Joshua Ncube">
@@ -192,7 +192,7 @@ nav button.on{color:#bff0d4}
       <div class="wall" id="wall"></div>
       <p style="margin-top:12px;font-size:13px;line-height:1.5" id="wallNote"></p>
       <button class="btn-dark serif" id="shareFromWall" style="width:100%;margin-top:12px">Share the donor wall</button>
-      <button class="link" id="teamLogin" style="font-size:12px;color:#5d6884;padding:6px 0;min-height:36px">Team login: update donors</button>
+      <button class="link" id="teamLogin" style="font-size:12px;color:#5d6884;padding:6px 0;min-height:36px">Update donors and total</button>
     </div>
   </div>
 
@@ -259,24 +259,16 @@ nav button.on{color:#bff0d4}
   <div class="admin" id="admin" role="dialog" aria-modal="true" aria-labelledby="adminTitle">
     <div class="panel">
       <button class="x" id="adminClose" aria-label="Close"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-      <div class="kicker">Team only</div>
+      <div class="kicker">Donor manager</div>
       <h2 class="serif" id="adminTitle">Update donors</h2>
-      <form id="loginForm">
-        <label for="lu">Username</label>
-        <input class="field" id="lu" autocomplete="username" autocapitalize="none" required>
-        <label for="lp">Password</label>
-        <input class="field" id="lp" type="password" autocomplete="current-password" required>
-        <div style="display:flex;justify-content:flex-end;margin-top:16px"><button class="btn-dark serif" type="submit">Log in</button></div>
-        <div class="msg" id="loginMsg" role="status"></div>
-      </form>
-      <div id="editor" class="hide">
+      <div id="editor">
         <label for="eRaised">Total raised so far (US$)</label>
         <input class="field" id="eRaised" type="number" inputmode="decimal" min="0" step="1">
         <label>Donors (shown in this order)</label>
         <div id="eList"></div>
         <div class="rowx"><input class="field" id="eNew" placeholder="Add a donor's name" maxlength="60" aria-label="New donor name"><button class="add-btn" id="eAdd" type="button">Add</button></div>
         <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:16px">
-          <button class="link" id="logout" type="button">Log out</button>
+          <button class="link" id="eCancel" type="button">Cancel</button>
           <button class="btn-dark serif" id="eSave" type="button">Save changes</button>
         </div>
         <div class="msg" id="saveMsg" role="status"></div>
@@ -286,7 +278,7 @@ nav button.on{color:#bff0d4}
 </div>
 
 <script>
-/* Donors and the total raised are updated on the site itself (Donors > Team login).
+/* Donors and the total raised are updated on the site itself (Donors > Update donors and total).
    These are only used if the server can't be reached. */
 var RAISED = 140;
 var GOAL = 2000;                 // target
@@ -445,12 +437,12 @@ document.addEventListener('keydown', function (e) { if (e.key === 'Escape') set(
 
 /* donor manager */
 (function () {
-  var csrf = null, list = [], preview = false;
+  var list = [], preview = false;
   var PREVIEW_KEY = 'yumiPreviewDonors';
   function api(action, body) {
     return fetch(API + '?action=' + action, {
       method: body ? 'POST' : 'GET', credentials: 'same-origin',
-      headers: body ? {'Content-Type': 'application/json', 'X-CSRF': csrf || ''} : {},
+      headers: body ? {'Content-Type': 'application/json'} : {},
       body: body ? JSON.stringify(body) : undefined
     }).then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || 'Something went wrong'); return j; }); });
   }
@@ -474,28 +466,19 @@ document.addEventListener('keydown', function (e) { if (e.key === 'Escape') set(
     });
   }
   function showEditor() {
-    $('loginForm').classList.add('hide'); $('editor').classList.remove('hide');
     $('eRaised').value = RAISED; list = DONORS.slice(); drawList(); $('saveMsg').textContent = '';
   }
-  function showLogin() { $('editor').classList.add('hide'); $('loginForm').classList.remove('hide'); $('loginMsg').textContent = ''; }
   function openAdmin() {
     set({panel:null, drawer:false}); $('admin').classList.add('show');
-    api('get').then(function (d) { preview = false; apply(d); if (d.admin) { csrf = d.csrf; showEditor(); } else showLogin(); })
-      .catch(function () { preview = true; showLogin(); msg('loginMsg', 'Preview mode: the server isn\u2019t here, so any username and password opens the editor and changes stay on this device. Your live site checks the real login.', true); });
+    showEditor();
+    api('get').then(function (d) { preview = false; apply(d); showEditor(); })
+      .catch(function () { preview = true; showEditor(); msg('saveMsg', 'Test mode: this copy of the site can\u2019t save for everyone, so changes stay on this device. On your Namecheap site, saving updates it for all visitors.', true); });
   }
   function closeAdmin() { $('admin').classList.remove('show'); if (location.hash === '#admin') history.replaceState(null, '', location.pathname); }
 
   $('teamLogin').addEventListener('click', openAdmin);
   $('adminClose').addEventListener('click', closeAdmin);
   $('admin').addEventListener('click', function (e) { if (e.target === this) closeAdmin(); });
-  $('loginForm').addEventListener('submit', function (e) {
-    e.preventDefault();
-    if (preview) { $('lp').value = ''; showEditor(); return; }
-    msg('loginMsg', 'Checking…', true);
-    api('login', {user: $('lu').value.trim(), pass: $('lp').value})
-      .then(function (d) { csrf = d.csrf; $('lp').value = ''; showEditor(); })
-      .catch(function (err) { msg('loginMsg', err.message); });
-  });
   $('eAdd').addEventListener('click', function () {
     var n = $('eNew').value.trim(); if (!n) return;
     list.push(n); $('eNew').value = ''; drawList(); $('eNew').focus();
@@ -506,15 +489,15 @@ document.addEventListener('keydown', function (e) { if (e.key === 'Escape') set(
     if (preview) {
       apply(body); list = DONORS.slice(); drawList();
       try { localStorage.setItem(PREVIEW_KEY, JSON.stringify(body)); } catch (err) {}
-      msg('saveMsg', 'Saved in preview only: ' + body.donors.length + ' donors and $' + fmt(body.raised) + ' raised. On the live site this updates for everyone.', true);
+      msg('saveMsg', 'Saved on this device only: ' + body.donors.length + ' donors and $' + fmt(body.raised) + ' raised. On the live site this updates for everyone.', true);
       return;
     }
     msg('saveMsg', 'Saving…', true);
     api('save', {raised: Number($('eRaised').value || 0), donors: list.map(function (n) { return n.trim(); }).filter(Boolean)})
       .then(function (d) { apply(d); list = DONORS.slice(); drawList(); msg('saveMsg', 'Saved. The website now shows ' + d.donors.length + ' donors and $' + fmt(d.raised) + ' raised.', true); })
-      .catch(function (err) { msg('saveMsg', err.message); if (/log in/i.test(err.message)) showLogin(); });
+      .catch(function (err) { msg('saveMsg', err.message); });
   });
-  $('logout').addEventListener('click', function () { if (preview) { showLogin(); return; } api('logout', {}).finally(function () { csrf = null; showLogin(); }); });
+  $('eCancel').addEventListener('click', closeAdmin);
 
   api('get').then(apply).catch(function () {
     preview = true;

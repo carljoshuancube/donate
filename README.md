@@ -7,9 +7,8 @@ Live at https://www.carljoshuancube.live/donate
 
 | File | What it does |
 |---|---|
-| `index.html` | The whole mobile site: intro video, section pop-ups, donation drawer (WhatsApp pledge), donor wall, share picture with QR code, team login |
-| `api.php` | Team login and saving of donors / total raised (needs PHP, which Namecheap hosting has) |
-| `config.sample.php` | Default login (`donor` / `donor`). Public, so put your real password in `config.php` on the server instead |
+| `index.html` | The whole mobile site: intro video, section pop-ups, donation drawer (WhatsApp pledge), donor wall, share picture with QR code, donor editor |
+| `api.php` | Saves donors and the total raised (needs PHP, which Namecheap hosting has). No password: anyone can save, so each save keeps a backup in `data/backups/` |
 | `data/donors.sample.json` | Starting donor list and total. The live list is saved as `data/donors.json` on the server |
 | `data/.htaccess` | Keeps the data folder private |
 | `images/` | Intro video, section photos, payment logos, QR code |
@@ -18,13 +17,15 @@ Live at https://www.carljoshuancube.live/donate
 ## Testing
 
 - **Public test site:** turn on GitHub Pages (Settings > Pages > Deploy from branch `main`, folder `/`).
-  Everything works there except the team login, because GitHub Pages can't run PHP. The login falls back to preview mode (any username and password, changes stay on your device).
-- **Live site with login:** Namecheap, see below.
+  Everything works there, but GitHub Pages can't run PHP, so donor edits made on the page stay on your own device.
+- **Live site where edits save for everyone:** Namecheap, see below.
 
 ## Deploying to Namecheap
 
 1. cPanel > **Git Version Control** > **Create** > clone `https://github.com/carljoshuancube/donate.git`.
 2. Open it > **Pull or Deploy** > **Update from Remote**, then **Deploy HEAD Commit**.
-3. Once, in File Manager: copy `public_html/donate/config.sample.php` to `config.php` and set your own username and password.
+Deploying again never overwrites `data/donors.json` or `data/backups/`, so your donor list is safe.
 
-Deploying again never overwrites `config.php` or `data/donors.json`, so your password and donor list are safe.
+## Undoing an unwanted edit
+
+The donor editor has no password. If someone changes the list, open `public_html/donate/data/backups/` in File Manager, pick the last good file and copy it over `data/donors.json`.
