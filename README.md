@@ -1,7 +1,7 @@
 # donate
 
 Christmas Donations Page: Chef Carl Joshua Ncube's Yumi meal packs for disadvantaged communities in Victoria Falls.
-Live at https://www.carljoshuancube.live/donate
+Live at https://www.chikafu.org/donate
 
 ## What's here
 
@@ -33,7 +33,7 @@ Deploying again never overwrites `config.php`, `data/donors.json` or `data/backu
 
 There is no button or login on the site. Open your private link on your phone and bookmark it:
 
-`https://www.carljoshuancube.live/donate/#edit-YOURKEY`
+`https://www.chikafu.org/donate/#edit-YOURKEY`
 
 The editor opens straight away, and the key disappears from the address bar. Anyone without the key can't save. If the link ever leaks, change the key in `config.php` and the old link stops working.
 

@@ -1,5 +1,6 @@
 ---
-# Namecheap cPanel > Git Version Control > "Deploy HEAD Commit" copies the site to /donate.
+# Namecheap cPanel > Git Version Control > "Deploy HEAD Commit" copies the site to chikafu.org/donate.
+# If chikafu.org is an addon domain, change public_html below to its folder (e.g. public_html/chikafu.org).
 # It never touches config.php (your edit key), data/donors.json (your live donor list) or data/backups/.
 deployment:
   tasks:

@@ -10,8 +10,8 @@
 <meta name="description" content="Help Chef Carl Joshua Ncube bring Yumi meal packs to disadvantaged communities in Victoria Falls on Christmas Day.">
 <meta property="og:title" content="Yumi Meal Packs this Christmas | Chef Carl Joshua Ncube">
 <meta property="og:description" content="Help us bring a warm, celebratory meal to families in Victoria Falls on Christmas Day.">
-<meta property="og:image" content="https://www.carljoshuancube.live/donate/images/chef.jpg">
-<meta property="og:url" content="https://www.carljoshuancube.live/donate">
+<meta property="og:image" content="https://www.chikafu.org/donate/images/chef.jpg">
+<meta property="og:url" content="https://www.chikafu.org/donate">
 <meta property="og:type" content="website">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -282,7 +282,7 @@ nav button.on{color:#bff0d4}
 var RAISED = 140;
 var GOAL = 2000;                 // target
 var DONORS = ['Cuthbert Mugandani', 'Pardon Kanyezi', 'Olga Mundangepfupfu', 'Kumbirai Mundangepfupfu'];
-var SITE_URL = 'https://www.carljoshuancube.live/donate';
+var SITE_URL = 'https://www.chikafu.org/donate';
 var WHATSAPP = '263774280811';   // number donations are sent to
 var API = 'api.php';
 
@@ -502,7 +502,7 @@ document.addEventListener('keydown', function (e) { if (e.key === 'Escape') set(
     try { var saved = JSON.parse(localStorage.getItem(PREVIEW_KEY) || 'null'); if (saved) apply(saved); } catch (err) {}
   });
   /* The editor has no button on the page. It opens only from the private link
-     https://www.carljoshuancube.live/donate/#edit-YOURKEY, and the key is checked by the server. */
+     https://www.chikafu.org/donate/#edit-YOURKEY, and the key is checked by the server. */
   function checkEditLink() {
     var m = location.hash.match(/^#edit-([A-Za-z0-9]{8,64})$/);
     if (!m) return;
@@ -565,7 +565,7 @@ document.addEventListener('keydown', function (e) { if (e.key === 'Escape') set(
       c.fillStyle = '#fff'; rr(c, 790, 630, 210, 210, 18); c.fill();
       if (qr.naturalWidth) { c.imageSmoothingEnabled = false; c.drawImage(qr, 800, 640, 190, 190); c.imageSmoothingEnabled = true; }
       c.textAlign = 'center'; c.fillStyle = '#bff0d4'; c.font = '600 24px ' + sans; c.fillText('Scan to donate', 895, 876);
-      c.fillStyle = 'rgba(255,255,255,.8)'; c.font = '400 19px ' + sans; c.fillText('carljoshuancube.live/donate', 895, 904);
+      c.fillStyle = 'rgba(255,255,255,.8)'; c.font = '400 19px ' + sans; c.fillText('chikafu.org/donate', 895, 904);
       c.textAlign = 'left';
       c.fillStyle = 'rgba(255,255,255,.15)'; c.fillRect(88, 930, W - 176, 2);
       c.fillStyle = '#fff'; c.font = '800 32px ' + serif; c.fillText('Thank you to our donors', 88, 984);
