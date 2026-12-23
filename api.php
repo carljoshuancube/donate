@@ -1,16 +1,18 @@
 <?php
 // Donor list and total raised for the Yumi meal packs page.
-// Anyone can read it. Saving is open to anyone with no password (the owner's choice),
-// so every save first keeps a dated backup in data/backups/ to undo unwanted changes.
+// Anyone can read it. Only someone with the private edit link can save:
+// the key in that link must match EDIT_KEY in config.php, which lives on the server only.
+// Every save first keeps a dated backup in data/backups/.
 declare(strict_types=1);
 
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
 
-const DATA_FILE   = __DIR__ . '/data/donors.json';
-const SAMPLE_FILE = __DIR__ . '/data/donors.sample.json';
-const BACKUP_DIR  = __DIR__ . '/data/backups';
+const DATA_FILE    = __DIR__ . '/data/donors.json';
+const SAMPLE_FILE  = __DIR__ . '/data/donors.sample.json';
+const BACKUP_DIR   = __DIR__ . '/data/backups';
 const KEEP_BACKUPS = 50;
+if (is_file(__DIR__ . '/config.php')) require __DIR__ . '/config.php';
 
 function out(array $body, int $code = 200): void { http_response_code($code); echo json_encode($body); exit; }
 function load(): array {
@@ -26,6 +28,10 @@ if ($action === 'get') out(load());
 
 if ($action === 'save') {
   if ($_SERVER['REQUEST_METHOD'] !== 'POST') out(['error' => 'Use POST'], 405);
+  $key = (string)($_SERVER['HTTP_X_EDIT_KEY'] ?? '');
+  if (!defined('EDIT_KEY') || strlen(EDIT_KEY) < 16 || EDIT_KEY === 'change-me') out(['error' => 'Saving is switched off: add your edit key to config.php on the server.'], 403);
+  if (!hash_equals(EDIT_KEY, $key)) { sleep(2); out(['error' => 'This edit link is not valid. Open the full private link again.'], 403); }
+
   $in = json_decode(file_get_contents('php://input') ?: '{}', true) ?: [];
   $raised = $in['raised'] ?? null;
   if (!is_numeric($raised) || $raised < 0 || $raised > 10000000) out(['error' => 'Total raised must be a number'], 400);

@@ -7,8 +7,9 @@ Live at https://www.carljoshuancube.live/donate
 
 | File | What it does |
 |---|---|
-| `index.html` | The whole mobile site: intro video, section pop-ups, donation drawer (WhatsApp pledge), donor wall, share picture with QR code, donor editor |
-| `api.php` | Saves donors and the total raised (needs PHP, which Namecheap hosting has). No password: anyone can save, so each save keeps a backup in `data/backups/` |
+| `index.html` | The whole mobile site: intro video, section pop-ups, donation drawer (WhatsApp pledge), donor wall, share picture with QR code, and a hidden donor editor |
+| `api.php` | Saves donors and the total raised (needs PHP, which Namecheap hosting has). Only your private edit link can save; each save keeps a backup in `data/backups/` |
+| `config.sample.php` | Template for `config.php`, which holds your private edit key on the server only |
 | `data/donors.sample.json` | Starting donor list and total. The live list is saved as `data/donors.json` on the server |
 | `data/.htaccess` | Keeps the data folder private |
 | `images/` | Intro video, section photos, payment logos, QR code |
@@ -24,8 +25,18 @@ Live at https://www.carljoshuancube.live/donate
 
 1. cPanel > **Git Version Control** > **Create** > clone `https://github.com/carljoshuancube/donate.git`.
 2. Open it > **Pull or Deploy** > **Update from Remote**, then **Deploy HEAD Commit**.
-Deploying again never overwrites `data/donors.json` or `data/backups/`, so your donor list is safe.
+3. Once, in File Manager: copy `config.sample.php` to `config.php` and replace `change-me` with a long random key (letters and numbers).
 
-## Undoing an unwanted edit
+Deploying again never overwrites `config.php`, `data/donors.json` or `data/backups/`.
 
-The donor editor has no password. If someone changes the list, open `public_html/donate/data/backups/` in File Manager, pick the last good file and copy it over `data/donors.json`.
+## Updating donors
+
+There is no button or login on the site. Open your private link on your phone and bookmark it:
+
+`https://www.carljoshuancube.live/donate/#edit-YOURKEY`
+
+The editor opens straight away, and the key disappears from the address bar. Anyone without the key can't save. If the link ever leaks, change the key in `config.php` and the old link stops working.
+
+## Undoing a change
+
+Open `public_html/donate/data/backups/` in File Manager, pick the last good file and copy it over `data/donors.json`.

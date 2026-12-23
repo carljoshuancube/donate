@@ -192,7 +192,6 @@ nav button.on{color:#bff0d4}
       <div class="wall" id="wall"></div>
       <p style="margin-top:12px;font-size:13px;line-height:1.5" id="wallNote"></p>
       <button class="btn-dark serif" id="shareFromWall" style="width:100%;margin-top:12px">Share the donor wall</button>
-      <button class="link" id="teamLogin" style="font-size:12px;color:#5d6884;padding:6px 0;min-height:36px">Update donors and total</button>
     </div>
   </div>
 
@@ -278,7 +277,7 @@ nav button.on{color:#bff0d4}
 </div>
 
 <script>
-/* Donors and the total raised are updated on the site itself (Donors > Update donors and total).
+/* Donors and the total raised are updated through your private edit link (see README).
    These are only used if the server can't be reached. */
 var RAISED = 140;
 var GOAL = 2000;                 // target
@@ -437,12 +436,12 @@ document.addEventListener('keydown', function (e) { if (e.key === 'Escape') set(
 
 /* donor manager */
 (function () {
-  var list = [], preview = false;
+  var list = [], preview = false, editKey = '';
   var PREVIEW_KEY = 'yumiPreviewDonors';
   function api(action, body) {
     return fetch(API + '?action=' + action, {
       method: body ? 'POST' : 'GET', credentials: 'same-origin',
-      headers: body ? {'Content-Type': 'application/json'} : {},
+      headers: body ? {'Content-Type': 'application/json', 'X-Edit-Key': editKey} : {},
       body: body ? JSON.stringify(body) : undefined
     }).then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || 'Something went wrong'); return j; }); });
   }
@@ -474,9 +473,8 @@ document.addEventListener('keydown', function (e) { if (e.key === 'Escape') set(
     api('get').then(function (d) { preview = false; apply(d); showEditor(); })
       .catch(function () { preview = true; showEditor(); msg('saveMsg', 'Test mode: this copy of the site can\u2019t save for everyone, so changes stay on this device. On your Namecheap site, saving updates it for all visitors.', true); });
   }
-  function closeAdmin() { $('admin').classList.remove('show'); if (location.hash === '#admin') history.replaceState(null, '', location.pathname); }
+  function closeAdmin() { $('admin').classList.remove('show'); }
 
-  $('teamLogin').addEventListener('click', openAdmin);
   $('adminClose').addEventListener('click', closeAdmin);
   $('admin').addEventListener('click', function (e) { if (e.target === this) closeAdmin(); });
   $('eAdd').addEventListener('click', function () {
@@ -503,7 +501,18 @@ document.addEventListener('keydown', function (e) { if (e.key === 'Escape') set(
     preview = true;
     try { var saved = JSON.parse(localStorage.getItem(PREVIEW_KEY) || 'null'); if (saved) apply(saved); } catch (err) {}
   });
-  if (location.hash === '#admin') openAdmin();
+  /* The editor has no button on the page. It opens only from the private link
+     https://www.carljoshuancube.live/donate/#edit-YOURKEY, and the key is checked by the server. */
+  function checkEditLink() {
+    var m = location.hash.match(/^#edit-([A-Za-z0-9]{8,64})$/);
+    if (!m) return;
+    editKey = m[1];
+    history.replaceState(null, '', location.pathname + location.search);
+    var iv = $('introVideo'); $('intro').classList.add('gone'); if (iv) iv.pause();
+    openAdmin();
+  }
+  checkEditLink();
+  window.addEventListener('hashchange', checkEditLink);
 })();
 
 /* share picture */
